@@ -1,10 +1,50 @@
 import Header from "./Header";
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { validateData } from "../utils/Validate";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../utils/firebase";
 
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(null);
+
+  const name = useRef(null);
+  const email = useRef(null);
+  const password = useRef(null);
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const message = validateData(
+      email.current.value,
+      password.current.value,
+      name.current?.value,
+    );
+    setErrorMessage(message);
+
+    if (message) return;
+
+    if (isSignUp) {
+      createUserWithEmailAndPassword(
+        auth,
+        email.current.value,
+        password.current.value,
+      )
+        .then((userCredential) => {
+          const user = userCredential.user;
+          console.log("User signed up: ", user);
+        })
+        .catch((error) => {
+          const errorCode = error.code;
+          const errorMessage = error.message;
+          setErrorMessage(errorCode + ": " + errorMessage);
+        });
+    }
+  };
 
   const toggleSignUp = () => {
+    setErrorMessage(null);
+    email.current.value = "";
+    password.current.value = "";
     setIsSignUp((currentMode) => !currentMode);
   };
 
@@ -17,13 +57,17 @@ const Login = () => {
           alt="Netflix Logo"
         />
       </div>
-      <form className="absolute inset-0 z-10 m-auto flex h-fit w-11/12 max-w-sm flex-col items-center justify-center rounded-xl bg-black p-8 text-white bg-opacity-85">
+      <form
+        onSubmit={handleSubmit}
+        className="absolute inset-0 z-10 m-auto flex h-fit w-11/12 max-w-sm flex-col items-center justify-center rounded-xl bg-black p-8 text-white bg-opacity-85"
+      >
         <h1 className="mb-4 w-full text-left text-3xl font-bold">
           {isSignUp ? "Sign Up" : "Sign In"}
         </h1>
 
         {isSignUp && (
           <input
+            ref={name}
             type="text"
             placeholder="Name"
             className="p-4 my-4 w-full rounded-lg bg-neutral-800 text-white placeholder:text-neutral-400"
@@ -31,16 +75,23 @@ const Login = () => {
         )}
 
         <input
+          ref={email}
           type="email"
           placeholder="Email Address"
           className="p-4 my-4 w-full rounded-lg bg-neutral-800 text-white placeholder:text-neutral-400"
         />
 
         <input
+          ref={password}
           type="password"
           placeholder="Password"
           className="p-4 my-4 w-full rounded-lg bg-neutral-800 text-white placeholder:text-neutral-400"
         />
+        {errorMessage && (
+          <p role="alert" className="w-full text-sm text-red-400">
+            {errorMessage}
+          </p>
+        )}
         <button
           type="submit"
           className="bg-red-600 text-white p-4 m-4 w-full rounded-lg"
@@ -48,7 +99,7 @@ const Login = () => {
           {isSignUp ? "Sign Up" : "Sign In"}
         </button>
         <p className="my-4 w-full py-4 text-left">
-          {isSignUp ? "Already have an account?" : "Are you a new user?"}{" "}
+          {isSignUp ? "Already have an account? " : "Are you a new user?"}{" "}
           <button
             type="button"
             onClick={toggleSignUp}
