@@ -1,10 +1,8 @@
-import './App.css';
+import Body from './components/Body';
 
 function App() {
   return (
-    <main className="text-3xl font-bold sm:text-5xl">
-      <h1 className="text-3xl font-bold sm:text-5xl text-green-800">Hello World!</h1>
-    </main>
+    <Body />
   );
 }
 
