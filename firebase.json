@@ -1,10 +1,18 @@
 {
   "hosting": {
+    "predeploy": ["npm run build:firebase"],
     "public": "build",
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "netflix-gpt-*.png",
+      "amber-cinema-*.png",
+      "google*.html"
+    ],
+    "rewrites": [
+      { "source": "/browse", "destination": "/index.html" },
+      { "source": "/login", "destination": "/index.html" }
     ]
   }
 }

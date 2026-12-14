@@ -3,7 +3,12 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import { brandName, isLocalDemo } from './utils/siteBrand';
 
+document.title = brandName;
+if (isLocalDemo) {
+  document.querySelector('link[rel="icon"]').href = '/netflix-gpt-icon-192.png';
+}
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>

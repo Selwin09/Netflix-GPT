@@ -3,22 +3,29 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@ai-sdk/openai": "^3.0.149",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^13.5.0",
+    "ai": "^6.0.347",
+    "express": "^4.22.3",
     "firebase": "^13.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-redux": "^9.3.1",
     "react-scripts": "5.0.1",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
     "start": "react-scripts start",
+    "start:api": "node --env-file-if-exists=.env.local server/index.cjs",
     "build": "react-scripts build",
+    "build:firebase": "react-scripts build && node scripts/firebase-metadata.cjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
+  "proxy": "http://127.0.0.1:3001",
   "eslintConfig": {
     "extends": [
       "react-app",
@@ -38,6 +45,7 @@
     ]
   },
   "devDependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
     "firebase-tools": "^15.38.1",
     "react-router-dom": "^7.18.7",
     "tailwindcss": "^3.4.19"

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "create-react-app",
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "buildCommand": "npm run build",
+  "outputDirectory": "build",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/backend?endpoint=:path*" },
+    { "source": "/browse", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" }
+  ]
+}

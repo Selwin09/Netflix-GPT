@@ -11,6 +11,11 @@
 - Firebase setup
 - Deploying our App to prod
 - create signup user account
+- Implement signIn user API
+- created redux store with userSlice
+- implemented signout
+- update profile
+- Fetch from TMDB Movies
 
 # Features
 
