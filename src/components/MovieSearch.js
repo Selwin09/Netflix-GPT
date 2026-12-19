@@ -8,7 +8,7 @@ const languages = {
     placeholder: "Try feel-good comedies for a rainy evening",
     search: "Search", loading: "Searching…", results: "Recommended for you",
     empty: "No matches found. Try a different title or description.",
-    fallback: "GPT is unavailable. TMDB search can still find titles and movie genres.",
+    popular: "Popular movies",
     matches: "TMDB matches",
   },
   ta: {
@@ -16,7 +16,7 @@ const languages = {
     placeholder: "மழை மாலையில் பார்க்க நகைச்சுவைப் படங்கள்",
     search: "தேடு", loading: "தேடுகிறது…", results: "உங்களுக்கான பரிந்துரைகள்",
     empty: "பொருத்தமான முடிவுகள் கிடைக்கவில்லை. வேறு தலைப்பு அல்லது விளக்கத்தை முயற்சிக்கவும்.",
-    fallback: "GPT தற்போது கிடைக்கவில்லை. தலைப்பு மற்றும் வகையின் அடிப்படையில் TMDB முடிவுகளைக் காட்டுகிறது.",
+    popular: "பிரபலமான படங்கள்",
     matches: "TMDB முடிவுகள்",
   },
   es: {
@@ -24,7 +24,7 @@ const languages = {
     placeholder: "Prueba comedias ligeras para una tarde lluviosa",
     search: "Buscar", loading: "Buscando…", results: "Recomendadas para ti",
     empty: "No hay coincidencias. Prueba con otro título o descripción.",
-    fallback: "GPT no está disponible. TMDB muestra coincidencias por título o género.",
+    popular: "Películas populares",
     matches: "Resultados de TMDB",
   },
   fr: {
@@ -32,7 +32,7 @@ const languages = {
     placeholder: "Essayez des comédies légères pour une soirée pluvieuse",
     search: "Rechercher", loading: "Recherche en cours…", results: "Recommandations",
     empty: "Aucun résultat. Essayez un autre titre ou une autre description.",
-    fallback: "GPT est indisponible. Voici les résultats TMDB par titre ou par genre.",
+    popular: "Films populaires",
     matches: "Résultats TMDB",
   },
   ja: {
@@ -40,7 +40,7 @@ const languages = {
     placeholder: "雨の夜に楽しめるコメディ映画",
     search: "検索", loading: "検索中…", results: "おすすめ",
     empty: "該当する作品がありません。別のタイトルや説明で検索してください。",
-    fallback: "GPTを利用できないため、作品名またはジャンルで検索したTMDBの結果を表示しています。",
+    popular: "人気映画",
     matches: "TMDBの検索結果",
   },
   ko: {
@@ -48,12 +48,12 @@ const languages = {
     placeholder: "비 오는 저녁에 볼 가벼운 코미디 영화",
     search: "검색", loading: "검색 중…", results: "추천 작품",
     empty: "일치하는 작품이 없습니다. 다른 제목이나 설명으로 검색해 보세요.",
-    fallback: "GPT를 사용할 수 없어 제목 또는 장르로 검색한 TMDB 결과를 표시합니다.",
+    popular: "인기 영화",
     matches: "TMDB 검색 결과",
   },
 };
 
-export default function MovieSearch({ onSelect }) {
+export default function MovieSearch({ onSelect, popular }) {
   const [language, setLanguage] = useState("en");
   const [query, setQuery] = useState("");
   const [result, setResult] = useState({});
@@ -77,7 +77,7 @@ export default function MovieSearch({ onSelect }) {
       });
       setResult({ movies: data.movies, source: data.source });
     } catch (error) {
-      if (!controller.signal.aborted) setResult({ error: error.message });
+      if (!controller.signal.aborted) setResult({ error: error.message, source: "popular", movies: popular });
     } finally {
       request.current = null;
     }
@@ -112,10 +112,9 @@ export default function MovieSearch({ onSelect }) {
       </form>
       {result.loading && <p role="status">{copy.loading}</p>}
       {result.error && <p role="alert" className="text-red-300">{result.error}</p>}
-      {result.source === "tmdb" && <p role="status" className="mb-4 text-zinc-300">{copy.fallback}</p>}
       {result.movies?.length === 0 && <p role="status">{copy.empty}</p>}
       {result.movies?.length > 0 && (
-        <MovieList title={result.source ? copy.matches : copy.results} movies={result.movies} onSelect={onSelect} />
+        <MovieList title={result.source === "popular" ? copy.popular : result.source === "catalog" ? copy.matches : copy.results} movies={result.movies} onSelect={onSelect} />
       )}
     </section>
   );

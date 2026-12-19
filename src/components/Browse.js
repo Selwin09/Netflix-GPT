@@ -120,7 +120,7 @@ export default function Browse() {
       />
       <main>
         <div id="movie-search" hidden={!showSearch}>
-          <MovieSearch onSelect={showDetails} />
+          <MovieSearch onSelect={showDetails} popular={rows.find(row => row.title === "Popular")?.movies} />
         </div>
         {!showSearch && (
           <>

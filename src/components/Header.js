@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { brandName, isLocalDemo } from "../utils/siteBrand";
 
-const Header = ({ showSearch, onToggleSearch, onBrowse }) => {
+const Header = ({ showSearch, onToggleSearch, onBrowse, loginPage = false }) => {
   const user = useSelector((state) => state.user);
   const [signOutError, setSignOutError] = useState(false);
   const handleSignOut = async () => {
@@ -18,7 +18,7 @@ const Header = ({ showSearch, onToggleSearch, onBrowse }) => {
   };
 
   return (
-    <header className="relative z-10 flex items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950 px-5 py-4 sm:px-10">
+    <header className={`relative z-10 flex items-center justify-between gap-3 px-5 py-4 sm:px-10 ${loginPage ? "" : "border-b border-zinc-800 bg-zinc-950"}`}>
         <Link
           to="/browse"
           onClick={onBrowse}
@@ -73,7 +73,7 @@ const Header = ({ showSearch, onToggleSearch, onBrowse }) => {
             {signOutError && <p role="alert" className="px-3 py-2 text-red-300">Could not sign out. Try again.</p>}
           </div>
         </details>
-      ) : (
+      ) : !loginPage && (
         <Link to="/login" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border border-zinc-700 px-3 text-sm font-semibold hover:border-red-400">
           Sign in
         </Link>

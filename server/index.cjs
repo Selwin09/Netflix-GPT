@@ -125,13 +125,51 @@ async function searchTitles(query, language) {
       : item);
 }
 
-async function searchGenre(query, language) {
-  const genres = await tmdb("genre/movie/list", { language });
-  const genre = genres.find(({ name }) => name.toLowerCase() === query.toLowerCase());
-  if (genre) {
-    return tmdb("discover/movie", { language, with_genres: String(genre.id), include_adult: "false" });
+const genreHints = [
+  [35, /\b(comedy|comedies|funny|laugh|feel.good|cheer me up|lighthearted)\b/i],
+  [27, /\b(horror|scary|spooky|terrifying)\b/i],
+  [10749, /\b(romance|romantic|love stories)\b/i],
+  [28, /\b(action|fight|adrenaline)\b/i],
+  [878, /\b(sci.fi|science fiction|space|futuristic)\b/i],
+  [53, /\b(thrillers?|suspense|gripping)\b/i],
+  [18, /\b(drama|sad|emotional|cry)\b/i],
+  [10751, /\b(family|kids|children)\b/i],
+  [16, /\b(animation|animated|cartoons?)\b/i],
+  [9648, /\b(mystery|mysteries|mind.bending)\b/i],
+];
+const originalLanguages = { tamil:"ta", hindi:"hi", english:"en", telugu:"te", malayalam:"ml",
+  kannada:"kn", korean:"ko", japanese:"ja", french:"fr", spanish:"es", chinese:"zh" };
+
+async function discoverMatches(query, language) {
+  const params = { language, include_adult: "false" };
+  const similar = query.match(/\b(?:like|similar to)\s+(.+?)[?.!]*$/i);
+  if (similar) {
+    const [movie] = await tmdb("search/movie", { ...params, query: similar[1] });
+    if (movie) return tmdb("movie/" + movie.id + "/recommendations", { language });
   }
-  return null;
+  const person = query.match(/\b(starring|featuring|directed by|movies with|films with)\s+(.+?)[?.!]*$/i)
+    || query.match(/^([\p{L} .'-]+?)\s+(?:movies|films)$/iu);
+  const ids = genreHints.filter(([, pattern]) => pattern.test(query)).map(([id]) => id);
+  const lang = query.toLowerCase().split(/\W+/).find(word => Object.hasOwn(originalLanguages, word));
+  const year = query.match(/\b(?:19|20)\d{2}\b/)?.[0];
+  if (lang) params.with_original_language = originalLanguages[lang];
+  if (year) params.primary_release_year = year;
+  if (person && (person[2] || (!ids.length && !lang))) {
+    const name = person[2] || person[1];
+    const people = await tmdb("search/person", { ...params, query: name });
+    const match = people.find(p => normalizeTitle(p.name) === normalizeTitle(name));
+    if (match) params[/directed by/i.test(person[1]) ? "with_crew" : "with_cast"] = match.id;
+  }
+  if (!ids.length) {
+    const genres = await tmdb("genre/movie/list", { language });
+    const words = " " + query.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ") + " ";
+    for (const genre of genres) {
+      if (words.includes(" " + genre.name.toLowerCase() + " ")) ids.push(genre.id);
+    }
+  }
+  if (ids.length) params.with_genres = ids.join(",");
+  if (Object.keys(params).length <= 2) return [];
+  return tmdb("discover/movie", params);
 }
 
 async function generateRecommendations(query) {
@@ -156,7 +194,7 @@ async function recommendations(query, language) {
     throw serviceError(503, "Movie data is unavailable. Configure TMDB_READ_TOKEN on the server.");
   }
 
-  const titleMatches = await searchTitles(query, locale);
+  const titleMatches = await searchTitles(query, locale).catch(() => []);
   const title = normalizeTitle(query);
   const exactMatches = titleMatches.filter((item) =>
     [item.title, item.original_name, item.original_title].some((name) => name && normalizeTitle(name) === title)
@@ -171,12 +209,7 @@ async function recommendations(query, language) {
       console.error("GPT recommendation request failed:", error.name, error.statusCode, error.data?.error?.code);
     }
   }
-  if (!suggestions) {
-    const genreMovies = await searchGenre(query, locale);
-    return { movies: genreMovies ?? titleMatches, source: "tmdb" };
-  }
-
-  const matches = await Promise.all(suggestions.map(async ({ title, year }) => {
+  const lookups = await Promise.allSettled((suggestions ?? []).map(async ({ title, year }) => {
     const results = await tmdb("search/movie", {
       query: title,
       year: String(year),
@@ -186,10 +219,17 @@ async function recommendations(query, language) {
     const expected = normalizeTitle(title);
     return results.find((movie) =>
       [movie.title, movie.original_title].some((name) => normalizeTitle(name) === expected)
-    ) ?? results[0];
+    );
   }));
 
-  return { movies: [...new Map(matches.filter(Boolean).map((movie) => [movie.id, movie])).values()] };
+  const matches = lookups.filter(result => result.status === "fulfilled").map(result => result.value);
+  const movies = [...new Map(matches.filter(Boolean).map(movie => [movie.id, movie])).values()];
+  if (movies.length) return { movies };
+
+  const discovered = await discoverMatches(query, locale).catch(() => []);
+  if (discovered.length) return { movies: discovered, source: "catalog" };
+  if (titleMatches.length) return { movies: titleMatches, source: "catalog" };
+  return { movies: await tmdb("movie/popular", { language: locale }), source: "popular" };
 }
 
 app.disable("x-powered-by");

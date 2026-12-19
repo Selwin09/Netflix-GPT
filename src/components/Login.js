@@ -92,17 +92,20 @@ const Login = () => {
   };
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col bg-neutral-950 text-white">
-      <Header />
+    <div className="relative isolate flex min-h-screen min-h-[100dvh] flex-col bg-neutral-950 py-16 text-white">
+      <div className="absolute inset-x-0 top-0">
+        <Header loginPage />
+      </div>
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <img
           src="https://assets.nflxext.com/ffe/siteui/vlv3/d7d7e0ca-4d20-4cae-b8b0-5c398857c082/web/IN-en-20261130-TRIFECTA-perspective_8e049c64-d1f7-4102-b53e-762fae559f9d_medium.jpg"
-          alt="Netflix Logo"
+          alt="" className="h-full w-full object-cover object-top"
         />
+        <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/95 via-black/50 to-transparent" />
       </div>
       <form
         onSubmit={handleSubmit}
-        className="absolute inset-0 z-10 m-auto flex h-fit w-11/12 max-w-sm flex-col items-center justify-center rounded-xl bg-black p-8 text-white bg-opacity-85"
+        className="m-auto flex w-11/12 max-w-sm flex-col items-center justify-center rounded-xl bg-black p-8 text-white bg-opacity-85"
       >
         <h1 className="mb-4 w-full text-left text-3xl font-bold">
           {isSignUp ? "Sign Up" : "Sign In"}
