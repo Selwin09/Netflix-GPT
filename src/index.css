@@ -2,4 +2,12 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@media (max-height: 700px) and (max-width: 1023px) {
+  .auth-page { padding-block: 3rem; }
+  .auth-page > a { top: 0.5rem; }
+  .auth-page section { padding-block: 0.75rem; }
+  .auth-page input, .auth-page button:not(.underline) { padding-block: 0.375rem; }
+  .auth-page form { margin-top: 0.5rem; padding-top: 0.5rem; }
+}
 /* stylelint-enable at-rule-no-unknown */

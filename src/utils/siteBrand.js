@@ -1,2 +1,3 @@
-export const isLocalDemo = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-export const brandName = isLocalDemo ? "Netflix GPT" : "Cinema GPT";
+// Keep existing named imports working. Use the same public UI on every host.
+export const isLocalDemo = false;
+export const brandName = "Cinema GPT";
